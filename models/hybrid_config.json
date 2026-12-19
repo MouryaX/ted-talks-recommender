@@ -1,0 +1,16 @@
+{
+  "default_alpha": 0.6,
+  "default_top_n": 5,
+  "default_n_neighbors": 15,
+  "normalization": "minmax_0_1",
+  "formula": "alpha * content_score + (1 - alpha) * collaborative_score",
+  "artifacts": {
+    "tfidf_matrix": "models/tfidf_matrix.npz",
+    "tfidf_vectorizer": "models/tfidf_vectorizer.joblib",
+    "talk_metadata": "models/talk_metadata.csv",
+    "cf_model_bundle": "models/cf_model_bundle.joblib",
+    "interactions_csv": "data/interaction/user_interactions.csv"
+  },
+  "uses_simulated_interactions": true,
+  "cold_start_strategy": "content_seed_if_provided_else_popularity"
+}

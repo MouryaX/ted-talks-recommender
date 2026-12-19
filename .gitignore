@@ -1,0 +1,39 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Secrets, environment variables & credentials
+.env
+.env.*
+*.pem
+*.key
+.streamlit/secrets.toml
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/settings.json
+
+# Exclude large raw/processed full-transcript datasets (exceeds GitHub limits / redistribution terms)
+data/raw/*.csv
+data/processed/ted_talks_cleaned.csv
+
+# Explicitly keep runtime assets needed for a fresh-clone Streamlit Cloud deployment
+!data/processed/ted_talks_ui_catalog.csv
+!data/interaction/user_interactions.csv
+!models/tfidf_matrix.npz
+!models/tfidf_vectorizer.joblib
+!models/talk_metadata.csv
+!models/cf_model_bundle.joblib
+!models/final_model_config.json

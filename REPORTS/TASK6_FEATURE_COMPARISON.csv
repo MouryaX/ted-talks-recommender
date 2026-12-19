@@ -1,0 +1,5 @@
+Feature Combination,Vocab Size,Non-Zero Entries,Density (%),Fit Time (s),Eval Time (s),Hit Rate@5,Precision@5,Recall@5,Topic Jaccard@5,Same-Speaker Rate@5,Mean Cosine Sim@5
+1. Title only,2046,12127,0.148,0.11,2.22,0.263,0.0681,0.0571,0.1033,0.0109,0.45
+2. Title + Topics,2178,45895,0.5261,0.15,1.07,0.5769,0.1768,0.1486,0.3199,0.0255,0.4397
+3. Title + Description + Topics,10502,146127,0.3474,0.52,1.22,0.6713,0.2261,0.19,0.2416,0.065,0.2279
+4. Title + Description + Transcript + Topics,41230,1765292,1.0691,11.14,7.94,0.8606,0.3646,0.3061,0.1842,0.0402,0.2596

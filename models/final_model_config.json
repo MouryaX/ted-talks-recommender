@@ -1,0 +1,70 @@
+{
+  "selected_alpha": 0.5,
+  "selection_criterion": "validation_NDCG@5",
+  "top_k": 5,
+  "relevance_threshold": 4,
+  "n_neighbors": 15,
+  "random_seed": 42,
+  "train_sparsity_pct": 95.82,
+  "text_representation": "weighted_3title_3topics_2desc_1transcript_cues_stripped",
+  "tfidf_shape": [
+    4005,
+    40677
+  ],
+  "tfidf_nnz": 1731296,
+  "validation_selected_metrics": {
+    "Model": "Hybrid (alpha=0.5)",
+    "alpha": 0.5,
+    "Eligible Users": 59,
+    "Precision@5": 0.0305,
+    "Recall@5": 0.0528,
+    "NDCG@5": 0.0406,
+    "MAP@5": 0.0215
+  },
+  "test_selected_metrics": {
+    "Model": "Hybrid (alpha=0.5, val-selected)",
+    "alpha": 0.5,
+    "Eligible Users": 58,
+    "Precision@5": 0.0172,
+    "Recall@5": 0.0259,
+    "NDCG@5": 0.0237,
+    "MAP@5": 0.0132
+  },
+  "test_comparison_note": "On the held-out test set (58 eligible users), Content-Based Filtering (alpha=1.0, NDCG@5=0.0324) and Collaborative Filtering (alpha=0.0, NDCG@5=0.0281) outperformed the validation-selected Hybrid model (alpha=0.5, NDCG@5=0.0237). alpha=0.5 was retained without re-tuning against the test set.",
+  "previous_baseline_model": {
+    "text_representation": "unweighted_combo4_raw",
+    "tfidf_shape": [
+      4005,
+      41230
+    ],
+    "selected_alpha": 0.8,
+    "validation_selected_metrics": {
+      "Model": "Hybrid (alpha=0.8)",
+      "alpha": 0.8,
+      "Eligible Users": 59,
+      "Precision@5": 0.0271,
+      "Recall@5": 0.0452,
+      "NDCG@5": 0.0366,
+      "MAP@5": 0.0205
+    },
+    "test_selected_metrics": {
+      "Model": "Hybrid (alpha=0.8)",
+      "alpha": 0.8,
+      "Eligible Users": 58,
+      "Precision@5": 0.0172,
+      "Recall@5": 0.0279,
+      "NDCG@5": 0.0275,
+      "MAP@5": 0.0167
+    },
+    "results_file": "REPORTS/TASK10_BASELINE_EVALUATION_RESULTS.csv"
+  },
+  "uses_simulated_interactions": true,
+  "disclaimer": "Offline evaluation uses simulated educational interactions and does not establish real-world user satisfaction.",
+  "artifacts": {
+    "tfidf_matrix": "models/tfidf_matrix.npz",
+    "tfidf_vectorizer": "models/tfidf_vectorizer.joblib",
+    "talk_metadata": "models/talk_metadata.csv",
+    "cf_model_bundle": "models/cf_model_bundle.joblib",
+    "interactions_csv": "data/interaction/user_interactions.csv"
+  }
+}

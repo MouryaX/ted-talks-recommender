@@ -1,0 +1,4 @@
+Variant,Vocab,Fit(s),laughter?,Proxy Hit@5,Proxy Prec@5,Topic Jacc@5,Val CB P@5,Val CB R@5,Val CB NDCG@5
+Baseline (Combo 4 raw),41230,12.31,True,0.8606,0.3646,0.1842,0.0136,0.0226,0.0243
+A: Strip stage cues + nums,40677,10.79,True,0.8591,0.3646,0.1831,0.0136,0.0226,0.0234
+B: Cues stripped + weighted (3T+3Tag+2D+1Tr),40677,11.43,True,0.8646,0.367,0.204,0.0169,0.0268,0.0279

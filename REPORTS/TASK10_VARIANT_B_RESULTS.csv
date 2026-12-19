@@ -1,0 +1,11 @@
+Split,Model,alpha,Eligible Users,Precision@5,Recall@5,NDCG@5,MAP@5
+validation,Collaborative Filtering (alpha=0.0),0.0,59,0.0169,0.0268,0.0237,0.0132
+validation,Hybrid (alpha=0.2),0.2,59,0.0169,0.026,0.0213,0.0112
+validation,Hybrid (alpha=0.4),0.4,59,0.0271,0.0444,0.0353,0.0185
+validation,Hybrid (alpha=0.5),0.5,59,0.0305,0.0528,0.0406,0.0215
+validation,Hybrid (alpha=0.6),0.6,59,0.0237,0.0438,0.0347,0.0193
+validation,Hybrid (alpha=0.8),0.8,59,0.0237,0.0395,0.034,0.019
+validation,Content-Based Filtering (alpha=1.0),1.0,59,0.0169,0.0268,0.0279,0.0186
+test,Collaborative Filtering (alpha=0.0),0.0,58,0.0172,0.025,0.0281,0.0172
+test,"Hybrid (alpha=0.5, val-selected)",0.5,58,0.0172,0.0259,0.0237,0.0132
+test,Content-Based Filtering (alpha=1.0),1.0,58,0.0207,0.0336,0.0324,0.0197

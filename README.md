@@ -1,19 +1,31 @@
 # Personalized TED Talks Recommendation System Using Machine Learning
 
-**Infosys Springboard Project** · Interactive **Streamlit** web application combining **Content-Based Filtering (TF-IDF)**, **User-Based Collaborative Filtering**, and a tuned **Hybrid Recommendation Engine**.
+**Infosys Springboard Project** — An end-to-end, interactive recommendation system that combines **Content-Based Filtering (TF-IDF)**, **User-Based Collaborative Filtering**, and a **Hybrid Recommendation Engine**, deployed as a responsive **Streamlit** web application.
 
-> **Transparency Notice:** Because genuine user-level TED Talk interaction logs are unavailable, collaborative filtering (`Tasks 7–8`) and interaction-based evaluation metrics (`Task 10`) use a **reproducible *simulated* educational dataset** (`data/interaction/user_interactions.csv`, `1,204` records, `is_simulated=True`). These results demonstrate the ML pipeline and **do not establish real-world user satisfaction**.
+**Live Application:** https://ted-talks-recommender-4kxmdfqejdt88ytzfk7n2h.streamlit.app/
+
+> **Transparency Notice:** Genuine user-level TED Talk interaction logs are unavailable publicly. Collaborative filtering and interaction-based evaluation metrics use a reproducible **simulated educational dataset** (`1,204` records across `60` synthetic users, `is_simulated=True`). These results demonstrate the ML pipeline and **do not establish real-world user satisfaction**.
 
 ---
 
 ## Key Features
 
-- **Home Overview:** Project KPIs, recommendation mode summary, transparency notice, and trending TED Talks showcase.
-- **Content-Based Recommendations:** Search by talk title (case-insensitive with typo suggestions), optional topic filtering, and **Explore by Interest Topics** powered by pre-fitted Variant B TF-IDF vectors (`4,005 × 40,677`).
-- **User-Based Collaborative Filtering:** Predicts unseen talk ratings from positively similar simulated users (`U001–U060`) over **observed ratings only** (missing entries are never treated as 0-star dislikes), with neighbor inspection and cold-start fallback.
-- **Hybrid Personalized Mode:** Blends normalized Content-Based and Collaborative scores (`Hybrid = α × Content + (1 − α) × Collaborative`) with a configurable `α` slider defaulting to the validation-selected weight (`α = 0.5`).
-- **My Profile & Ratings:** Rate TED Talks (`1–5`) and pick favorite topics during your session to receive live personalized recommendations immediately.
-- **Explainable Cards:** Every card displays rank, title, speaker, description, duration, views, topics, score breakdown, a short *"Why recommended"* explanation, and the original TED Talk URL.
+- **Home Dashboard:** Project overview, catalog KPIs, mode summaries, and trending TED Talks showcase.
+- **Content-Based Filtering:** Search by talk title (case-insensitive with typo suggestions), apply topic filters, or explore directly by interest topics using pre-fitted TF-IDF vectors (`4,005 × 40,677`).
+- **User-Based Collaborative Filtering:** Predicts unseen talk ratings from positively similar users (`U001–U060`) strictly over **observed ratings** (unrated talks are never treated as 0-star dislikes), with neighbor inspection and cold-start handling.
+- **Hybrid Personalized Mode:** Blends min-max normalized content and collaborative scores (`Hybrid = α × Content + (1 − α) × Collaborative`) with a configurable `α` slider defaulting to **`α = 0.5`**.
+- **Interactive Profile & Ratings:** Rate TED Talks (`1–5`), select favorite topics, and receive live personalized hybrid recommendations during your session.
+- **Explainable Recommendation Cards:** Displays rank, title, speaker, description, duration, views, topic tags, score breakdown, a short explanation of why each talk was recommended, and a direct link to TED.
+
+---
+
+## Technology Stack
+
+- **Language & Runtime:** Python 3.11 (Streamlit Cloud) · Python 3.10 (local development)
+- **Data & ML:** Pandas, NumPy, Scikit-learn, SciPy, Joblib
+- **Visualization:** Matplotlib, Seaborn
+- **Web Application:** Streamlit
+- **Notebooks & Testing:** Jupyter, Python `unittest`, Streamlit `AppTest`
 
 ---
 
@@ -21,129 +33,58 @@
 
 ```mermaid
 flowchart TD
-    RAW["data/raw/ted_talks.csv\n(4,005 talks × 19 cols)"] --> NB13["Notebooks 01–03\nExploration, EDA & Cleaning"]
-    NB13 --> CLEAN["data/processed/ted_talks_cleaned.csv\n(4,005 talks × 25 cols)"]
-    CLEAN --> NB46["Notebooks 04–06\nTF-IDF, Content Engine & Feature Selection"]
-    NB46 --> M_CB["models/\ntfidf_matrix.npz · tfidf_vectorizer.joblib\ntalk_metadata.csv"]
-    CLEAN --> NB7["Notebook 07\nSimulated User Interactions (SEED=42)"]
-    NB7 --> INT["data/interaction/user_interactions.csv\n(60 users · 1,204 simulated rows)"]
-    INT --> NB8["Notebook 08\nUser-Based Collaborative Filtering"]
-    NB8 --> M_CF["models/cf_model_bundle.joblib"]
-    M_CB --> NB910["Notebooks 09–10\nHybrid Engine & Offline Evaluation"]
-    M_CF --> NB910
-    NB910 --> CFG["models/final_model_config.json\n(selected alpha = 0.5, Variant B)"]
-    M_CB --> ENG["src/recommender.py\n(Modular Engine)"]
+    RAW["Raw TED Talks Dataset\n(4,005 talks × 19 cols)"] --> PREP["Notebooks 01–03\nExploration, EDA & Cleaning"]
+    PREP --> CLEAN["Cleaned Dataset\n(4,005 talks × 25 cols)"]
+    CLEAN --> CB_PIPE["Notebooks 04–06\nTF-IDF, Feature Selection & Weighting"]
+    CB_PIPE --> M_CB["models/\ntfidf_matrix.npz (4,005 × 40,677)\ntfidf_vectorizer.joblib · talk_metadata.csv"]
+    CLEAN --> SIM["Notebook 07\nSimulated Interactions (SEED=42)"]
+    SIM --> INT["data/interaction/user_interactions.csv\n(60 users · 1,204 simulated rows)"]
+    INT --> CF_PIPE["Notebook 08\nUser-Based Collaborative Filtering"]
+    CF_PIPE --> M_CF["models/cf_model_bundle.joblib"]
+    M_CB --> HYB["Notebooks 09–10\nHybrid Blending & Evaluation"]
+    M_CF --> HYB
+    HYB --> CFG["models/final_model_config.json\n(alpha = 0.5)"]
+    M_CB --> ENG["src/recommender.py"]
     M_CF --> ENG
     CFG --> ENG
-    ENG --> UI["app.py (Streamlit UI)\n.streamlit/config.toml"]
+    ENG --> UI["app.py · .streamlit/config.toml\nStreamlit Community Cloud"]
 ```
 
 ---
 
-## Repository Structure
+## Machine Learning Methodology
 
-```text
-ted-talks-recommender/
-├── .streamlit/
-│   └── config.toml                          # Dark charcoal, white & red Streamlit theme
-├── data/
-│   ├── raw/ted_talks.csv                    # Raw dataset (excluded from Git)
-│   ├── processed/ted_talks_cleaned.csv      # Full cleaned dataset (excluded from Git, ~124 MB)
-│   ├── processed/ted_talks_ui_catalog.csv   # Slim runtime UI catalog (2.49 MB, 9 cols)
-│   └── interaction/user_interactions.csv    # Simulated educational interactions (1,204 rows)
-├── DOCS/
-│   └── DEPLOYMENT.md                        # Hosting guide & 5-min demo script
-├── models/
-│   ├── tfidf_vectorizer.joblib              # Fitted TfidfVectorizer (41,230 terms)
-│   ├── tfidf_matrix.npz                     # Sparse TF-IDF matrix (4,005 × 41,230)
-│   ├── talk_metadata.csv                    # Row-aligned talk metadata lookup
-│   ├── cf_user_item_matrix.csv              # 60 × 351 user-item rating matrix
-│   ├── cf_user_similarity.csv               # 60 × 60 user cosine similarity matrix
-│   ├── cf_model_bundle.joblib               # Bundled CF matrices + simulation metadata
-│   ├── hybrid_config.json                   # Task 9 hybrid configuration
-│   └── final_model_config.json              # Task 10 validation-selected config (alpha=0.8)
-├── notebooks/
-│   ├── 01_data_exploration.ipynb            # Task 1: Environment & initial exploration
-│   ├── 02_eda_data_quality.ipynb            # Task 2: EDA & data quality checks
-│   ├── 03_data_cleaning_preprocessing.ipynb # Task 3: Text cleaning & combined_text
-│   ├── 04_tfidf_vectorization.ipynb         # Task 4: TF-IDF vectorization
-│   ├── 05_content_based_recommendation.ipynb# Task 5: Content-based engine
-│   ├── 06_feature_selection_evaluation.ipynb# Task 6: 4-way feature comparison
-│   ├── 07_user_interaction_data.ipynb       # Task 7: Simulated interaction generator
-│   ├── 08_collaborative_filtering.ipynb     # Task 8: User-based CF model
-│   ├── 09_hybrid_recommendation.ipynb       # Task 9: Hybrid recommender
-│   └── 10_model_evaluation.ipynb            # Task 10: Train/val/test evaluation & tuning
-├── REPORTS/
-│   ├── TASK1_REPORT.md
-│   ├── TASK6_FEATURE_COMPARISON.csv
-│   ├── WEIGHTING_EXPERIMENT_RESULTS.csv       # Variant B vs baseline experiment
-│   ├── TASK10_BASELINE_EVALUATION_RESULTS.csv # Archived unweighted baseline (41,230 vocab)
-│   ├── TASK10_EVALUATION_RESULTS.csv          # Original Task 10 baseline output (archived)
-│   └── TASK10_VARIANT_B_RESULTS.csv           # Current Variant B evaluation (40,677 vocab)
-├── src/
-│   └── recommender.py                       # Reusable recommendation engine module
-├── tests/
-│   └── test_recommender.py                  # Automated end-to-end unittest suite
-├── app.py                                   # Streamlit web application
-├── requirements.txt                         # Cross-platform UTF-8 dependencies
-├── .gitignore
-└── README.md
-```
+1. **Data Exploration & Cleaning (Tasks 1–3):** Inspected `4,005` talks (`0` duplicate rows, `0` empty transcripts), normalized text casing and whitespace, and constructed combined text fields.
+2. **Feature Selection & Weighted TF-IDF (Tasks 4–6):**
+   - Evaluated four feature combinations across all `4,005` talks using `TfidfVectorizer(stop_words="english", min_df=2, max_features=50000)` and cosine similarity.
+   - Selected the full content combination (`Title + Description + Transcript + Topics`) based on `related_talks` proxy metrics.
+   - Refined it with **Variant B**: stripped parenthesized transcript stage cues (`(laughter)`, `(applause)`, `(music)`, etc.) and standalone numeric tokens, and applied field weighting (`3×Title + 3×Topics + 2×Description + 1×Transcript`), yielding **`40,677`** vocabulary terms (`1,731,296` non-zero entries).
+3. **Simulated Interactions & User-Based CF (Tasks 7–8):** Generated `1,204` reproducible interactions (`60` users across `6` overlapping interest personas, `351` unique talks, `94.28%` subset sparsity / `99.50%` full-catalog sparsity). Predicted ratings average strictly over observed ratings from positively similar neighbors.
+4. **Hybrid Blending & Leakage-Free Evaluation (Tasks 9–10):** Normalized content and CF scores to `[0, 1]` using min-max scaling. Split each user's history 60% train / 20% validation / 20% test (`SEED = 42`, zero overlap). Selected **`α = 0.5`** strictly on validation `NDCG@5`, then evaluated once on the held-out test set.
 
 ---
 
-## Installation & Running Locally
+## Final Model Evaluation Results
 
-```powershell
-# 1. Activate the project virtual environment (Python 3.10)
-.\.venv\Scripts\Activate.ps1
+### 1. Feature Selection Comparison (All 4,005 Talks, Top-5 Proxy Metrics)
 
-# 2. Install dependencies
-pip install -r requirements.txt
+| Feature Combination | Vocab Size | Hit Rate@5 (`related_talks`) | Precision@5 (`related_talks`) | Topic Jaccard@5 |
+|---|---:|---:|---:|---:|
+| 1. Title only | 2,046 | 0.2630 | 0.0681 | 0.1033 |
+| 2. Title + Topics | 2,178 | 0.5769 | 0.1768 | **0.3199** |
+| 3. Title + Description + Topics | 10,502 | 0.6713 | 0.2261 | 0.2416 |
+| 4. Title + Description + Transcript + Topics (Baseline) | 41,230 | 0.8606 | 0.3646 | 0.1842 |
+| **4. Weighted + Stage Cues Stripped (Variant B)** | **40,677** | **0.8646** | **0.3670** | 0.2040 |
 
-# 3. Run automated tests
-python -m unittest discover -s tests -v
+*`related_talks` and `Topic Jaccard@5` are proxy relevance metrics, not exhaustive human judgments.*
 
-# 4. Launch the Streamlit application
-streamlit run app.py
-```
+### 2. Offline Ranking Evaluation — Variant B (`40,677` Vocab, Simulated Data)
 
-The app runs locally at `http://localhost:8501`.
+Evaluated with relevance threshold `rating >= 4` on the shared 351-talk candidate pool (`95.82%` train sparsity).
 
----
+**Validation Split (`59` Eligible Users — `α = 0.5` Selected):**
 
-## Model Evaluation Summary (Actual Measured Results)
-
-### 1. Feature Selection Comparison (Task 6 — All 4,005 Talks, Top-5)
-
-| Feature Combination | Vocab Size | Fit Time (s) | Hit Rate@5 (`related_talks`) | Precision@5 (`related_talks`) | Topic Jaccard@5 | Same-Speaker Rate@5 |
-|---|---:|---:|---:|---:|---:|---:|
-| 1. Title only | 2,046 | 0.11 | 0.2630 | 0.0681 | 0.1033 | 0.0109 |
-| 2. Title + Topics | 2,178 | 0.15 | 0.5769 | 0.1768 | **0.3199** | 0.0255 |
-| 3. Title + Description + Topics | 10,502 | 0.52 | 0.6713 | 0.2261 | 0.2416 | 0.0650 |
-| **4. Title + Desc + Transcript + Topics** | **41,230** | **11.14** | **0.8606** | **0.3646** | 0.1842 | 0.0402 |
-
-> `related_talks` and `Topic Jaccard@5` are clearly labeled **proxy relevance metrics**, not exhaustive human judgments.
-
-### 1b. Stage-Cue Cleaning & Field-Weighting Experiment (Retained)
-
-Stripping parenthesized transcript stage cues (`(laughter)`, `(applause)`, `(music)`, `(cheering)`, etc.) and standalone numeric tokens, then weighting **`3×Title + 3×Topics + 2×Description + 1×Transcript`** beat the baseline across **every** proxy and validation metric (evaluated without touching the test set):
-
-| Variant | Vocab | Fit (s) | Proxy Hit@5 (`related_talks`) | Proxy Prec@5 | Topic Jaccard@5 | Val CB P@5 | Val CB R@5 | Val CB NDCG@5 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Baseline (Combo 4 raw) | 41,230 | 12.31 | 0.8606 | 0.3646 | 0.1842 | 0.0136 | 0.0226 | 0.0243 |
-| A: Strip stage cues + nums | 40,677 | 10.79 | 0.8591 | 0.3646 | 0.1831 | 0.0136 | 0.0226 | 0.0234 |
-| **B: Cues stripped + weighted (`3T+3Tag+2D+1Tr`)** | **40,677** | **11.43** | **0.8646** | **0.3670** | **0.2040** | **0.0169** | **0.0268** | **0.0279** |
-
-Variant B was retained and persisted to `models/tfidf_matrix.npz` (`4,005 × 40,677`) and `models/tfidf_vectorizer.joblib`.
-
-### 2. Offline Ranking Evaluation — Current Model (Variant B, `40,677` Vocab, `SEED=42`)
-
-Per-user 60% train / 20% validation / 20% test split (`rating >= 4` relevant, `95.82%` train sparsity, shared 351-talk candidate pool). Simulated educational interactions — does **not** establish real-world user satisfaction.
-
-**Validation Sweep (`59` Eligible Users — `alpha = 0.5` Selected by Validation `NDCG@5`):**
-
-| Model | `alpha` | Precision@5 | Recall@5 | NDCG@5 | MAP@5 |
+| Model | `α` | Precision@5 | Recall@5 | NDCG@5 | MAP@5 |
 |---|---:|---:|---:|---:|---:|
 | Collaborative Filtering | 0.0 | 0.0169 | 0.0268 | 0.0237 | 0.0132 |
 | Hybrid | 0.2 | 0.0169 | 0.0260 | 0.0213 | 0.0112 |
@@ -153,54 +94,99 @@ Per-user 60% train / 20% validation / 20% test split (`rating >= 4` relevant, `9
 | Hybrid | 0.8 | 0.0237 | 0.0395 | 0.0340 | 0.0190 |
 | Content-Based Filtering | 1.0 | 0.0169 | 0.0268 | 0.0279 | 0.0186 |
 
-**Held-Out Test Set (`58` Eligible Users — One-Shot Evaluation, No Test Tuning):**
+**Held-Out Test Split (`58` Eligible Users — One-Shot Evaluation):**
 
-| Model | `alpha` | Precision@5 | Recall@5 | NDCG@5 | MAP@5 |
+| Model | `α` | Precision@5 | Recall@5 | NDCG@5 | MAP@5 |
 |---|---:|---:|---:|---:|---:|
 | Collaborative Filtering | 0.0 | 0.0172 | 0.0250 | 0.0281 | 0.0172 |
 | Hybrid (Val-Selected) | 0.5 | 0.0172 | 0.0259 | 0.0237 | 0.0132 |
 | **Content-Based Filtering** | **1.0** | **0.0207** | **0.0336** | **0.0324** | **0.0197** |
 
-> **Honest Test-Set Finding:** On the held-out test set, **Content-Based Filtering (`alpha=1.0`, `NDCG@5=0.0324`)** and **Collaborative Filtering (`alpha=0.0`, `NDCG@5=0.0281`)** outperformed the validation-selected **Hybrid model (`alpha=0.5`, `NDCG@5=0.0237`)**. In line with proper ML discipline, `alpha=0.5` is retained in `models/final_model_config.json` without re-tuning against the test set.
-
-### 3. Archived Previous Baseline Model (Unweighted Combo 4, `41,230` Vocab)
-
-Preserved separately in `REPORTS/TASK10_BASELINE_EVALUATION_RESULTS.csv` and `REPORTS/TASK10_EVALUATION_RESULTS.csv` (from the earlier unweighted TF-IDF run before Variant B):
-- **Validation peak:** `Hybrid (alpha=0.8)` — `P@5=0.0271`, `R@5=0.0452`, `NDCG@5=0.0366`, `MAP@5=0.0205` (`59` users).
-- **Held-out test:** `Hybrid (alpha=0.8)` — `P@5=0.0172`, `R@5=0.0279`, `NDCG@5=0.0275`, `MAP@5=0.0167` (`58` users).
+> On the held-out test set, **Content-Based Filtering (`α = 1.0`, `NDCG@5 = 0.0324`)** and **Collaborative Filtering (`α = 0.0`, `NDCG@5 = 0.0281`)** outperformed the validation-selected **Hybrid model (`α = 0.5`, `NDCG@5 = 0.0237`)**. `α = 0.5` is intentionally retained without re-tuning on test data.
+>
+> *Archived Baseline Note:* The earlier unweighted baseline (`41,230` vocab, `α = 0.8`) is preserved separately in `REPORTS/TASK10_BASELINE_EVALUATION_RESULTS.csv` (`Val NDCG@5 = 0.0366`, `Test NDCG@5 = 0.0275`).
 
 ---
 
-## Screenshots
+## Repository Structure
 
-Automated browser screenshot capture could not attach in this environment because Chrome remote debugging (`chrome://inspect/#remote-debugging`) is disabled. You can open the live local app at `http://localhost:8501` while the server is running to capture screenshots of all five views (`Home`, `Content-Based`, `Collaborative Filtering`, `Hybrid Personalized`, and `My Profile & Ratings`).
+```text
+ted-talks-recommender/
+├── .streamlit/config.toml                   # Dark charcoal, white & red theme
+├── data/
+│   ├── interaction/user_interactions.csv    # Simulated interactions (1,204 rows)
+│   └── processed/ted_talks_ui_catalog.csv   # Compact runtime catalog (4,005 talks, 2.49 MB)
+├── DOCS/DEPLOYMENT.md                       # Deployment & demo guide
+├── models/
+│   ├── tfidf_matrix.npz                     # Sparse TF-IDF matrix (4,005 × 40,677)
+│   ├── tfidf_vectorizer.joblib              # Fitted TfidfVectorizer
+│   ├── talk_metadata.csv                    # Row-aligned talk metadata
+│   ├── cf_model_bundle.joblib               # CF rating & similarity matrices
+│   ├── cf_user_item_matrix.csv
+│   ├── cf_user_similarity.csv
+│   ├── hybrid_config.json
+│   └── final_model_config.json              # Final config (alpha = 0.5, Variant B)
+├── notebooks/                               # Executed Tasks 1–10 notebooks
+├── REPORTS/                                 # Feature selection, weighting & eval CSVs
+├── src/recommender.py                       # Modular recommendation engine
+├── tests/
+│   ├── test_recommender.py                  # Automated unit test suite
+│   └── ui_smoke_test.py                     # Streamlit AppTest UI smoke test
+├── app.py                                   # Streamlit web application
+└── requirements.txt                         # Cross-platform dependencies
+```
 
 ---
 
-## Dataset Source & License
+## Installation & Execution
 
-- **TED Talks Metadata & Transcripts:** Publicly available TED Talks dataset (4,005 talks). Raw and processed CSV files are excluded from Git via `.gitignore` to respect repository size limits and original dataset redistribution terms. Users should obtain the dataset directly from its authorized source and verify its terms of use before redistributing.
-- **User Interactions:** Entirely **synthetic / simulated** (`data/interaction/user_interactions.csv`), generated locally in `notebooks/07_user_interaction_data.ipynb` (`SEED=42`).
+```bash
+# 1. Clone the repository
+git clone https://github.com/MouryaX/ted-talks-recommender.git
+cd ted-talks-recommender
+
+# 2. Create and activate a virtual environment
+python -m venv .venv
+.venv\Scripts\activate      # Windows
+# source .venv/bin/activate # macOS / Linux
+
+# 3. Install dependencies
+pip install -r requirements.txt
+
+# 4. Run the Streamlit web application
+streamlit run app.py
+```
+
+---
+
+## Testing Results
+
+```bash
+python -m unittest discover -s tests -v
+python tests/ui_smoke_test.py
+```
+
+- **Unit Tests (`tests/test_recommender.py`):** **15 / 15 passed** — verifies artifact alignment, all three recommendation modes, topic filtering, invalid/empty/typo title handling, duplicate/seen exclusion, ranking order, cold-start fallbacks, and simulation label integrity.
+- **UI Smoke Tests (`tests/ui_smoke_test.py`):** **5 / 5 Streamlit pages passed** (`Home`, `Content-Based`, `Collaborative Filtering`, `Hybrid Personalized`, `My Profile & Ratings`) with zero errors and zero deprecation warnings.
+- **Deployment Status:** Verified from an isolated runtime bundle (`19.18 MB`, no dependency on full raw/cleaned CSVs) and **successfully deployed using Python 3.11 on Streamlit Community Cloud**.
+
+---
+
+## Dataset Source, License & Simulated Data Disclosure
+
+- **TED Talks Dataset:** Publicly available TED Talks metadata and transcripts dataset (`4,005` talks). Full raw and full-transcript processed CSVs are excluded from Git via `.gitignore` to respect repository limits and dataset redistribution terms. The repository includes only a compact derived UI metadata catalog (`ted_talks_ui_catalog.csv`, `2.49 MB`, no transcripts) for standalone app execution; verify the source dataset's license before commercial or third-party redistribution.
+- **Simulated Interaction Data:** `data/interaction/user_interactions.csv` is **100% synthetic** (`is_simulated=True`, `data_source="simulated_educational"`), generated deterministically (`SEED = 42`) in `notebooks/07_user_interaction_data.ipynb`. It does **not** represent real TED users.
 
 ---
 
 ## Limitations & Future Enhancements
 
-### Current Limitations
-- **Simulated user interactions:** Collaborative and hybrid offline metrics do not reflect real human behavior.
-- **High sparsity (`95.82%` train):** Only `351 / 4,005` talks have simulated interactions.
-- **Raw CSV column header typo:** `data/raw/ted_talks.csv` and `data/processed/ted_talks_cleaned.csv` contain `1talk_id` instead of `talk_id`; downstream notebooks (5–10) and `src/recommender.py` normalize it in memory without altering Tasks 1–4 files.
-- **Transcript stage-cue noise:** Terms like `(laughter)`, `(applause)`, and `(music)` remain in `transcript_clean` and can slightly pull unrelated humorous talks closer.
-- **Automated unit & UI smoke tests:**
-  ```powershell
-  python -m unittest discover -s tests -v
-  python tests/ui_smoke_test.py
-  ```
-- **Clean-copy deployment bundle:** `19.18 MB` total across 11 runtime files (zero runtime dependency on the 130 MB cleaned CSV or raw CSV).
-- **Large cleaned CSV (~124 MB):** Kept out of Git; only `ted_talks_ui_catalog.csv` (`2.49 MB`) is required for hosting.
+### Limitations
+- Offline collaborative and hybrid metrics rely on simulated persona interactions (`60` users, `95.82%` train sparsity) and small held-out sets (`2–6` rated talks per user), causing natural metric variance between validation and test splits.
+- Only `351 / 4,005` talks have simulated interactions; the remaining talks rely on content-based recommendations.
+- Lexical TF-IDF captures exact word overlap rather than deep semantic meaning.
 
 ### Future Enhancements
-- Strip transcript stage cues and apply **field weighting** (upweighting title, topics, and description relative to long transcripts).
-- Evaluate dense semantic embeddings (`sentence-transformers`) for deeper meaning-based matching beyond lexical TF-IDF.
-- Replace simulated interactions with real logged feedback (clicks, watch completion, thumbs up/down) and add matrix factorization (SVD / ALS).
-- Export a slim UI catalog file (`~3 MB`) for one-click Streamlit Community Cloud deployment.
+- Replace simulated ratings with real user feedback logs (clicks, watch completion, explicit ratings) and evaluate matrix factorization models (SVD / ALS).
+- Benchmark dense semantic embeddings (`sentence-transformers`) alongside TF-IDF for synonym and concept-level matching.
+- Add persistent user accounts and database storage to retain ratings across sessions.
